@@ -1,0 +1,357 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Volunteer hours log | VBImpact</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,600&family=IBM+Plex+Mono:wght@400;500&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="search.css">
+  <link rel="stylesheet" href="polish.css" />
+  <script src="data.js"></script>
+  <script src="shim.js"></script>
+  <style>
+    .hours-wrap { max-width: 1100px; margin: 0 auto; padding: 0 24px 80px; }
+    .hours-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 0 0 40px; }
+    .hours-stat { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 22px 24px; }
+    .hours-stat strong { display: block; font-family: var(--serif); font-size: 36px; color: var(--deep); line-height: 1; }
+    .hours-stat span { display: block; margin-top: 8px; color: var(--muted); font-size: 14px; }
+    .hours-grid { display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 1fr); gap: 32px; align-items: start; }
+    .hours-card { background: #fff; border: 1px solid var(--line); border-radius: 22px; padding: 28px; }
+    .hours-card h2 { font-family: var(--serif); font-size: 26px; color: var(--deep); margin: 0 0 6px; }
+    .hours-card > p { color: var(--muted); font-size: 15px; margin: 0 0 22px; line-height: 1.5; }
+    .hours-form { display: grid; gap: 16px; }
+    .hours-form label { display: grid; gap: 6px; font-size: 14px; font-weight: 600; color: var(--ink); }
+    .hours-form label small { font-weight: 400; color: var(--muted); display: inline; }
+    .hours-form input, .hours-form textarea {
+      font: inherit; font-size: 15px; color: var(--deep); background: var(--foam);
+      border: 1px solid var(--line); border-radius: 12px; padding: 11px 13px; width: 100%; box-sizing: border-box;
+    }
+    .hours-form textarea { min-height: 76px; resize: vertical; }
+    .hours-form input:focus, .hours-form textarea:focus { outline: 3px solid rgba(23,136,160,.35); border-color: var(--ocean); }
+    .hours-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .hours-error { color: #b4442a; font-size: 14px; min-height: 18px; margin: 0; }
+    .hours-submit { border: 0; cursor: pointer; font-family: var(--sans); font-weight: 700; font-size: 16px; color: #fff; background: var(--deep); border-radius: 999px; padding: 14px 22px; }
+    .hours-submit:hover { background: var(--ocean); }
+    .hours-toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+    .hours-toolbar h2 { margin: 0; }
+    .hours-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .hours-action { font: inherit; font-size: 14px; font-weight: 600; cursor: pointer; color: var(--ink); background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px; }
+    .hours-action:hover { border-color: var(--ocean); color: var(--ocean); }
+    .hours-action.danger:hover { border-color: #b4442a; color: #b4442a; }
+    .hours-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+    .hours-entry { display: grid; grid-template-columns: 1fr auto; gap: 8px 16px; background: var(--foam); border-radius: 16px; padding: 16px 18px; }
+    .hours-entry h3 { margin: 0; font-size: 17px; color: var(--deep); }
+    .hours-entry .meta { font-family: var(--mono); font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .hours-entry .amount { font-family: var(--serif); font-size: 24px; color: var(--deep); text-align: right; white-space: nowrap; }
+    .hours-entry .notes { grid-column: 1 / -1; color: var(--muted); font-size: 14px; margin: 0; line-height: 1.5; }
+    .hours-entry .remove { grid-column: 1 / -1; justify-self: start; white-space: nowrap; font: inherit; font-size: 13px; color: var(--muted); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; }
+    .hours-entry .remove:hover { color: #b4442a; }
+    .hours-empty { color: var(--muted); font-size: 15px; background: var(--foam); border-radius: 16px; padding: 22px; margin: 0; }
+    .hours-note { font-size: 13px; color: var(--muted); margin: 18px 0 0; line-height: 1.5; }
+    .hours-warning { background: #fff4e8; border: 1px solid #f2c79c; color: #6b4a1f; border-radius: 14px; padding: 14px 16px; font-size: 14px; margin: 0 0 24px; }
+    .print-only { display: none; }
+    @media (max-width: 860px) {
+      .hours-grid { grid-template-columns: 1fr; }
+      .hours-stats { grid-template-columns: 1fr; }
+      .hours-row2 { grid-template-columns: 1fr; }
+    }
+    @media print {
+      .nav, .lookup-nav, footer, .hours-hero, .hours-form-card, .hours-actions, .hours-entry .remove, .hours-warning, .hours-note-screen { display: none !important; }
+      .print-only { display: block; }
+      .hours-wrap { padding: 0; max-width: none; }
+      .hours-grid { display: block; }
+      .hours-card { border: 0; padding: 0; }
+      body { background: #fff !important; }
+    }
+  </style>
+</head>
+<body class="lookup-body">
+  <div class="grain"></div>
+  <a class="skip-link" href="#main-content">Skip to content</a>
+  <header class="nav lookup-nav">
+    <a class="logo" href="index.html"><span class="logo-mark">vb</span> VBImpact</a>
+    <button class="nav-toggle" type="button" aria-controls="primary-navigation" aria-expanded="false" aria-label="Open navigation"><span></span><span></span><span></span></button>
+    <nav id="primary-navigation">
+      <a href="index.html#how">How it works</a>
+      <a href="search.html">Explore</a>
+      <a class="active" href="hours.html">Hours log</a>
+      <a href="organizations.html">For organizations</a>
+    </nav>
+    <a class="nav-join" href="index.html">Back home <span>↗</span></a>
+  </header>
+
+  <main id="main-content" tabindex="-1">
+    <section class="lookup-hero hours-hero">
+      <div>
+        <span class="eyebrow"><i></i> Hours log</span>
+        <h1>Track every shift<br><em>you finish.</em></h1>
+        <p>Write down each volunteer shift with the group, the date, and your hours. Your log is saved in this browser, so export a copy before you clear your browser data or switch devices.</p>
+      </div>
+    </section>
+
+    <div class="hours-wrap">
+      <div class="hours-stats" aria-live="polite">
+        <div class="hours-stat"><strong id="stat-total">0</strong><span>Total hours logged</span></div>
+        <div class="hours-stat"><strong id="stat-entries">0</strong><span>Shifts logged</span></div>
+        <div class="hours-stat"><strong id="stat-groups">0</strong><span>Different groups</span></div>
+      </div>
+
+      <p id="storage-warning" class="hours-warning" hidden>This browser is blocking saved data, so entries will only last until you close this page. Export a CSV if you need to keep them.</p>
+
+      <div class="hours-grid">
+        <section class="hours-card hours-form-card" aria-labelledby="form-title">
+          <h2 id="form-title">Add a shift</h2>
+          <p>Only the date, group, and hours are required. Add a supervisor name if you have one, since many groups ask for it when you request a signature.</p>
+          <form id="hours-form" class="hours-form" novalidate>
+            <div class="hours-row2">
+              <label>Date
+                <input id="f-date" name="date" type="date" required>
+              </label>
+              <label>Hours
+                <input id="f-hours" name="hours" type="number" min="0.25" max="24" step="0.25" inputmode="decimal" placeholder="2.5" required>
+              </label>
+            </div>
+            <label>Organization
+              <input id="f-org" name="org" list="org-options" placeholder="Start typing a group name" autocomplete="off" required>
+              <datalist id="org-options"></datalist>
+            </label>
+            <label>Opportunity or role <small>(optional)</small>
+              <input id="f-role" name="role" placeholder="Beach cleanup crew" autocomplete="off">
+            </label>
+            <label>Supervisor or contact <small>(optional)</small>
+              <input id="f-contact" name="contact" placeholder="Name and phone or email" autocomplete="off">
+            </label>
+            <label>Notes <small>(optional)</small>
+              <textarea id="f-notes" name="notes" placeholder="What you did, or anything you want to remember"></textarea>
+            </label>
+            <p id="form-error" class="hours-error" role="alert"></p>
+            <button class="hours-submit" type="submit">Add to my log</button>
+          </form>
+        </section>
+
+        <section class="hours-card" aria-labelledby="list-title">
+          <div class="hours-toolbar">
+            <h2 id="list-title">Your entries</h2>
+            <div class="hours-actions">
+              <button class="hours-action" type="button" id="export-csv">Export CSV</button>
+              <button class="hours-action" type="button" id="print-log">Print summary</button>
+              <button class="hours-action danger" type="button" id="clear-all">Clear all</button>
+            </div>
+          </div>
+          <ol id="entry-list" class="hours-list" aria-live="polite"></ol>
+          <p class="hours-note">Entries are sorted newest first. Your log stays on this device. Nothing is sent to VBImpact or to the groups.</p>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <a class="logo" href="index.html"><span class="logo-mark">vb</span> VBImpact</a>
+    <span>© 2026 VBImpact · Volunteer listings for Virginia Beach and Hampton Roads.</span>
+    <div>
+      <a href="index.html">Home</a>
+      <a href="search.html">Explore</a>
+      <a href="organizations.html">Organizations</a>
+    </div>
+  </footer>
+  <script src="nav.js"></script>
+  <script>
+    (function () {
+      var KEY = 'vbi_hours';
+      var entries = [];
+      var storageOk = true;
+
+      var form = document.getElementById('hours-form');
+      var errorBox = document.getElementById('form-error');
+      var list = document.getElementById('entry-list');
+
+      function esc(value) {
+        return String(value == null ? '' : value)
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      }
+
+      function load() {
+        try {
+          var raw = localStorage.getItem(KEY);
+          var parsed = raw ? JSON.parse(raw) : [];
+          entries = Array.isArray(parsed) ? parsed : [];
+        } catch (err) {
+          storageOk = false;
+          entries = [];
+        }
+        if (!storageOk) document.getElementById('storage-warning').hidden = false;
+      }
+
+      function save() {
+        try {
+          localStorage.setItem(KEY, JSON.stringify(entries));
+        } catch (err) {
+          storageOk = false;
+          document.getElementById('storage-warning').hidden = false;
+        }
+      }
+
+      function formatHours(n) {
+        return (Math.round(n * 100) / 100).toString();
+      }
+
+      function formatDate(iso) {
+        var parts = String(iso).split('-');
+        if (parts.length !== 3) return iso;
+        var d = new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+        return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+      }
+
+      function sorted() {
+        return entries.slice().sort(function (a, b) {
+          if (a.date === b.date) return (b.created || 0) - (a.created || 0);
+          return a.date < b.date ? 1 : -1;
+        });
+      }
+
+      function render() {
+        var total = 0;
+        var groups = {};
+        entries.forEach(function (e) {
+          total += Number(e.hours) || 0;
+          groups[String(e.org).toLowerCase()] = true;
+        });
+        document.getElementById('stat-total').textContent = formatHours(total);
+        document.getElementById('stat-entries').textContent = String(entries.length);
+        document.getElementById('stat-groups').textContent = String(Object.keys(groups).length);
+
+        if (!entries.length) {
+          list.innerHTML = '<li class="hours-empty">No shifts yet. Add your first one with the form.</li>';
+          return;
+        }
+        list.innerHTML = sorted().map(function (e) {
+          var meta = [formatDate(e.date)];
+          if (e.contact) meta.push('Contact: ' + e.contact);
+          return '<li class="hours-entry">' +
+            '<div><h3>' + esc(e.org) + '</h3>' +
+            '<div class="meta">' + esc(meta.join(' · ')) + '</div>' +
+            (e.role ? '<div class="meta">' + esc(e.role) + '</div>' : '') + '</div>' +
+            '<div class="amount">' + esc(formatHours(Number(e.hours))) + ' hr</div>' +
+            (e.notes ? '<p class="notes">' + esc(e.notes) + '</p>' : '') +
+            '<button class="remove" type="button" data-remove="' + esc(e.id) + '">Remove this entry</button>' +
+            '</li>';
+        }).join('');
+      }
+
+      function fillOrgOptions() {
+        var names = [];
+        if (window.VBI_DATA && Array.isArray(window.VBI_DATA)) {
+          window.VBI_DATA.forEach(function (item) {
+            if (item && item.org && names.indexOf(item.org) === -1) names.push(item.org);
+          });
+        }
+        names.sort();
+        document.getElementById('org-options').innerHTML = names.map(function (n) {
+          return '<option value="' + esc(n) + '"></option>';
+        }).join('');
+      }
+
+      function setDefaultDate() {
+        var now = new Date();
+        var local = new Date(now.getTime() - now.getTimezoneOffset() * 60000);
+        document.getElementById('f-date').value = local.toISOString().slice(0, 10);
+      }
+
+      form.addEventListener('submit', function (event) {
+        event.preventDefault();
+        errorBox.textContent = '';
+        var date = document.getElementById('f-date').value;
+        var hours = parseFloat(document.getElementById('f-hours').value);
+        var org = document.getElementById('f-org').value.trim();
+
+        if (!date) return (errorBox.textContent = 'Pick the date of the shift.');
+        if (!org) return (errorBox.textContent = 'Add the group you volunteered with.');
+        if (isNaN(hours) || hours < 0.25 || hours > 24) return (errorBox.textContent = 'Hours should be between 0.25 and 24.');
+        if (Math.round(hours * 4) !== hours * 4) return (errorBox.textContent = 'Use quarter hours, like 2, 2.25, or 2.5.');
+
+        entries.push({
+          id: 'h' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7),
+          date: date,
+          org: org,
+          role: document.getElementById('f-role').value.trim(),
+          contact: document.getElementById('f-contact').value.trim(),
+          hours: hours,
+          notes: document.getElementById('f-notes').value.trim(),
+          created: Date.now()
+        });
+        save();
+        render();
+        form.reset();
+        setDefaultDate();
+        document.getElementById('f-org').focus();
+      });
+
+      list.addEventListener('click', function (event) {
+        var button = event.target.closest('[data-remove]');
+        if (!button) return;
+        var id = button.getAttribute('data-remove');
+        var target = entries.find(function (e) { return e.id === id; });
+        if (!target) return;
+        if (!window.confirm('Remove the ' + formatDate(target.date) + ' shift with ' + target.org + '?')) return;
+        entries = entries.filter(function (e) { return e.id !== id; });
+        save();
+        render();
+      });
+
+      function csvCell(value) {
+        var s = String(value == null ? '' : value);
+        return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+      }
+
+      document.getElementById('export-csv').addEventListener('click', function () {
+        if (!entries.length) {
+          errorBox.textContent = 'Add a shift before exporting.';
+          return;
+        }
+        var rows = [['Date', 'Organization', 'Opportunity or role', 'Hours', 'Supervisor or contact', 'Notes']];
+        sorted().forEach(function (e) {
+          rows.push([e.date, e.org, e.role, formatHours(Number(e.hours)), e.contact, e.notes]);
+        });
+        var total = 0;
+        entries.forEach(function (e) { total += Number(e.hours) || 0; });
+        rows.push(['Total', '', '', formatHours(total), '', '']);
+        var csv = rows.map(function (r) { return r.map(csvCell).join(','); }).join('\r\n');
+        var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = 'vbimpact-volunteer-hours.csv';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      });
+
+      document.getElementById('print-log').addEventListener('click', function () {
+        if (!entries.length) {
+          errorBox.textContent = 'Add a shift before printing.';
+          return;
+        }
+        window.print();
+      });
+
+      document.getElementById('clear-all').addEventListener('click', function () {
+        if (!entries.length) return;
+        if (!window.confirm('Delete all ' + entries.length + ' entries from this browser? Export a CSV first if you want a copy.')) return;
+        entries = [];
+        save();
+        render();
+      });
+
+      load();
+      fillOrgOptions();
+      setDefaultDate();
+      render();
+    })();
+  </script>
+</body>
+</html>
