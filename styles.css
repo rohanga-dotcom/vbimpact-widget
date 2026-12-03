@@ -280,7 +280,7 @@ em {
   border-radius: 50%;
   top: 42px;
   left: 96px;
-  animation: bob 5s ease-in-out infinite;
+  animation: none;
   box-shadow: 0 0 60px rgba(246, 177, 90, 0.45);
 }
 
@@ -327,7 +327,7 @@ em {
   width: 160px;
   transform: rotate(2deg);
   border-radius: 16px;
-  animation: floaty 6s ease-in-out infinite;
+  animation: none;
 }
 @keyframes floaty {
   0%, 100% { transform: rotate(2deg) translateY(0); }
@@ -403,7 +403,7 @@ em {
   inset: 0;
   width: 200%;
   height: 100%;
-  animation: tide-slide 18s linear infinite;
+  animation: none;
 }
 @keyframes tide-slide {
   from { transform: translateX(0); }
