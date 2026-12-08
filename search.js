@@ -345,7 +345,7 @@ matchForm?.addEventListener('submit', async event => {
     });
     if (!response.ok) throw new Error('failed');
     matchForm.reset();
-    matchStatus.textContent = 'Your email app should open with this request addressed to info@vbimpact.org. Send it from there to finish.';
+    matchStatus.textContent = 'Your email app should open with this request addressed to vb.impacts@gmail.com. Send it from there to finish.';
   } catch {
     matchStatus.textContent = 'Something went wrong. Please try again.';
     matchStatus.classList.add('error');

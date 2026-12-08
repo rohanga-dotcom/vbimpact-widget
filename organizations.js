@@ -23,7 +23,7 @@ form.addEventListener('submit', async event => {
     });
     if (!response.ok) throw new Error('Request failed');
     form.reset();
-    status.textContent = 'Your email app should open with this request addressed to info@vbimpact.org. Send it from there to finish.';
+    status.textContent = 'Your email app should open with this request addressed to vb.impacts@gmail.com. Send it from there to finish.';
   } catch {
     status.textContent = 'Something went wrong. Please try again.';
     status.classList.add('error');

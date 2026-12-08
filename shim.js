@@ -5,7 +5,7 @@
   }
   function openEmail(subject, data) {
     var body = Object.keys(data).map(function (k) { return k + ': ' + data[k]; }).join('\n');
-    window.location.href = 'mailto:info@vbimpact.org?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+    window.location.href = 'mailto:vb.impacts@gmail.com?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
   }
   window.fetch = function (url, opts) {
     if (url === '/api/opportunities') return Promise.resolve(jsonResponse(window.VBI_DATA));
